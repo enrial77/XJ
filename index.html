@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio 4: Barra de progreso</title>
+    <style>
+        body { font-family: Arial, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; background-color: #f7f3ff; /* Fondo morado claro */ }
+        .container { text-align: center; padding: 30px; border-radius: 8px; background: white; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 400px; }
+        h1 { margin-bottom: 30px; font-size: 1.5em; color: #333; }
+
+        /* Contenedor de la barra (el fondo gris) */
+        .progress-bar-container {
+            width: 100%;
+            height: 25px;
+            background-color: #e0e0e0;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        /* La barra de progreso (la parte que se llena) */
+        #progressFill {
+            height: 100%;
+            width: 0%; /* Empieza en 0% [cite: 37] */
+            background-color: #673AB7; /* Morado */
+            /* Sin transición CSS, la animación es controlada por JS (setInterval) [cite: 38] */
+            border-radius: 12px 0 0 12px;
+            text-align: right;
+            line-height: 25px;
+            color: white;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        /* Estilos del botón */
+        button {
+            background-color: #673AB7; 
+            color: white;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s;
+        }
+        button:hover { background-color: #512DA8; }
+        button:disabled { background-color: #aaa; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Barra de progreso animada</h1>
+        <div class="progress-bar-container">
+            <div id="progressFill"></div>
+        </div>
+        <button id="startButton" onclick="iniciarCarga()">Cargar</button>
+    </div>
+
+    <script>
+        let progreso = 0;
+        let intervalo;
+        const fill = document.getElementById('progressFill');
+        const startButton = document.getElementById('startButton');
+
+        function iniciarCarga() {
+            // Deshabilita el botón mientras carga y reinicia el progreso
+            startButton.disabled = true;
+            progreso = 0;
+            fill.style.width = '0%';
+            fill.innerHTML = '';
+            
+            // Si ya hay un intervalo corriendo, lo limpiamos (seguridad)
+            if (intervalo) clearInterval(intervalo);
+
+            // La animación debe durar 2 segundos (2000 ms) [cite: 37]
+            // Usando setInterval cada 20ms, necesitamos 100 pasos (2000/20)
+            // Para llegar de 0 a 100, cada paso debe aumentar 1% (100/100)
+            const paso = 1; 
+
+            intervalo = setInterval(() => {
+                if (progreso >= 100) {
+                    clearInterval(intervalo);
+                    startButton.disabled = false;
+                    fill.innerHTML = '100%';
+                } else {
+                    progreso += paso;
+                    // Actualiza style.width en pasos pequeños [cite: 38]
+                    fill.style.width = progreso + '%'; 
+                    fill.innerHTML = `${progreso}%`;
+                }
+            }, 20); // Se actualiza cada 20 ms [cite: 38]
+        }
+    </script>
+</body>
+</html>
+   
